@@ -348,6 +348,10 @@ func resourceRequestSuccessStateRetryable(ctx context.Context, input *GetResourc
 		var pathValue string
 		pathValue = string(v2)
 		if pathValue == expectedValue {
+			// Retry on throttling errors
+			if v1 != nil && v1.ErrorCode == "Throttling" {
+				return true, nil
+			}
 			return false, fmt.Errorf("waiter state transitioned to Failure")
 		}
 	}
